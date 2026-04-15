@@ -3,139 +3,243 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Stellar Seat Booking</title>
+    <title>Book My Ticket</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-      @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap");
-      body {
-        font-family: "Outfit", sans-serif;
-        background-color: #0f172a;
-        color: #f8fafc;
-      }
-    </style>
   </head>
+
   <body
-    class="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900"
+    class="bg-slate-900 text-white min-h-screen flex items-center justify-center"
   >
-    <div
-      class="max-w-7xl w-full bg-slate-800/80 backdrop-blur-xl rounded-3xl shadow-2xl p-10 border border-slate-700/50"
-    >
-      <div class="text-center mb-10">
-        <h1
-          class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-4 tracking-tight"
+    <div class="w-full max-w-md bg-slate-800 p-6 rounded-xl shadow-lg">
+      <!-- AUTH -->
+      <div id="authSection">
+        <h2 id="authTitle" class="text-2xl font-bold text-center mb-4">
+          Login
+        </h2>
+
+        <input
+          id="name"
+          placeholder="Name"
+          class="w-full p-2 mb-2 rounded text-black hidden"
+        />
+        <input
+          id="email"
+          placeholder="Email"
+          class="w-full p-2 mb-2 rounded text-black"
+        />
+        <input
+          id="password"
+          type="password"
+          placeholder="Password"
+          class="w-full p-2 mb-2 rounded text-black"
+        />
+
+        <button
+          onclick="submitAuth()"
+          class="w-full bg-cyan-500 py-2 rounded mb-2"
         >
-          ChaiCode Cinema - Now Showing<br />
-          <br />
-          <span class="text-red-400">
-            <span class="font-bold">Dhurandhar The Revenge</span>
-          </span>
-        </h1>
-        <p class="text-slate-400 text-lg">Jassi ko ghar ki yaad kyu nhi aai?</p>
+          Submit
+        </button>
+
+        <p class="text-center text-sm">
+          <span id="toggleText">Don't have an account?</span>
+          <button onclick="toggleMode()" class="text-green-400">
+            Register
+          </button>
+        </p>
+
+        <div id="message" class="text-center mt-2"></div>
       </div>
 
-      <div class="flex justify-center mb-10">
-        <div
-          class="bg-slate-900/50 rounded-full px-6 py-3 border border-slate-700 flex gap-8 items-center"
-        >
-          <div class="flex items-center gap-3">
-            <div
-              class="w-4 h-4 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.6)]"
-            ></div>
-            <span class="text-slate-300 font-medium tracking-wide"
-              >Available</span
-            >
-          </div>
-          <div class="w-px h-6 bg-slate-700"></div>
-          <div class="flex items-center gap-3">
-            <div
-              class="w-4 h-4 rounded-full bg-rose-500/20 border border-rose-500/50"
-            ></div>
-            <span class="text-slate-400 font-medium tracking-wide">Booked</span>
-          </div>
+      <!-- BOOKING -->
+      <div id="bookingSection" class="hidden">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-bold">Book Seats</h2>
+          <button onclick="logout()" class="bg-red-500 px-3 py-1 rounded">
+            Logout
+          </button>
         </div>
-      </div>
 
-      <div class="flex justify-center">
-        <div
-          class="bg-slate-900/40 p-8 rounded-2xl border border-slate-700/50 shadow-inner"
-        >
-          <table
-            id="tbl"
-            class="border-separate border-spacing-4 mx-auto"
-          ></table>
+        <div id="seats" class="grid grid-cols-5 gap-2"></div>
+      </div>
+    </div>
+
+    <!-- POPUP -->
+    <div
+      id="popup"
+      class="fixed inset-0 bg-black/60 hidden items-center justify-center"
+    >
+      <div class="bg-slate-800 p-6 rounded-xl w-80 text-center space-y-4">
+        <h2 class="text-lg font-bold text-red-400">User Already Exists</h2>
+        <p class="text-sm text-slate-300">
+          This email is already registered. Please login instead.
+        </p>
+
+        <div class="flex justify-center gap-3">
+          <button onclick="goToLogin()" class="bg-cyan-500 px-4 py-2 rounded">
+            Go to Login
+          </button>
+
+          <button onclick="closePopup()" class="bg-gray-500 px-4 py-2 rounded">
+            Close
+          </button>
         </div>
       </div>
     </div>
 
     <script>
-      async function run() {
-        const tbl = document.getElementById("tbl");
-        const res = await fetch("/seats");
-        const resarray = await res.json();
-        const j = resarray.sort((a, b) => a.id - b.id);
-        let tr;
-        for (let i = 0; i < j.length; i++) {
-          if (i % 8 === 0) tr = document.createElement("tr");
+      const API = "http://localhost:3000";
+      let isLogin = true;
 
-          const td = document.createElement("td");
+      function toggleMode() {
+        isLogin = !isLogin;
 
-          // Base aesthetic classes - added 'relative group' for tooltip positioning
-          const baseClasses =
-            "w-32 h-32 rounded-2xl text-center align-middle text-2xl font-bold transition-all duration-300 select-none relative group";
+        document.getElementById("authTitle").innerText = isLogin
+          ? "Login"
+          : "Register";
+        document.getElementById("name").style.display = isLogin
+          ? "none"
+          : "block";
+        document.getElementById("toggleText").innerText = isLogin
+          ? "Don't have an account?"
+          : "Already have an account?";
 
-          if (j[i].isbooked) {
-            td.className = `${baseClasses} bg-rose-500/10 text-rose-500/60 border border-rose-500/20 cursor-not-allowed`;
-            td.innerHTML = `
-                    <span class="relative z-10">${j[i].id}</span>
-                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-4 py-2 bg-slate-900 border border-slate-700 text-sm text-slate-300 rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap shadow-2xl z-50 pointer-events-none font-normal shadow-[0_10px_25px_rgba(0,0,0,0.5)]">
-                        Booked by: <span class="font-bold text-white ml-1">${j[i].name}</span>
-                        <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-[1px] border-[6px] border-transparent border-t-slate-700"></div>
-                        <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-[2px] border-[5px] border-transparent border-t-slate-900"></div>
-                    </div>
-                `;
+        document.getElementById("message").innerText = "";
+      }
+
+      function showError(msg) {
+        const el = document.getElementById("message");
+        el.innerText = msg;
+        el.className = "text-red-400 text-center mt-2";
+      }
+
+      function showSuccess(msg) {
+        const el = document.getElementById("message");
+        el.innerText = msg;
+        el.className = "text-green-400 text-center mt-2";
+      }
+
+      function showPopup() {
+        const popup = document.getElementById("popup");
+        popup.classList.remove("hidden");
+        popup.classList.add("flex");
+      }
+
+      function closePopup() {
+        document.getElementById("popup").classList.add("hidden");
+      }
+
+      function goToLogin() {
+        closePopup();
+        if (!isLogin) toggleMode();
+      }
+
+      async function submitAuth() {
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        const endpoint = isLogin ? "/login" : "/register";
+
+        const res = await fetch(API + endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(
+            isLogin ? { email, password } : { name, email, password },
+          ),
+        });
+
+        const data = await res.json();
+
+        // LOGIN
+        if (isLogin) {
+          if (res.ok && data.token) {
+            localStorage.setItem("token", data.token);
+            showBooking();
           } else {
-            td.className = `${baseClasses} bg-emerald-500 text-white border-2 border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.3)] cursor-pointer hover:bg-emerald-400 hover:-translate-y-1.5 hover:shadow-[0_10px_25px_rgba(16,185,129,0.5)] active:scale-95 active:shadow-[0_0_10px_rgba(16,185,129,0.3)]`;
-            td.innerHTML = `<span class="relative z-10">${j[i].id}</span>`;
+            showError(data.error || "Login failed");
           }
+        }
 
-          td.addEventListener("click", async function (e) {
-            const currentTd = e.currentTarget;
-            if (currentTd.classList.contains("cursor-not-allowed")) {
-              return; // Seat is already taken
+        // REGISTER
+        else {
+          if (res.ok) {
+            showSuccess("Registration successful! Please login.");
+            toggleMode();
+          } else {
+            if (data.error === "Email already registered") {
+              showPopup(); // 🔥 popup triggered
+            } else {
+              showError(data.error || "Registration failed");
             }
-
-            try {
-              const id = j[i].id; // Safe from loop closure
-              const name = prompt("Enter your name");
-              if (!name) return;
-
-              const res = await fetch(`/${id}/${name}`, { method: "PUT" });
-              const data = await res.json();
-
-              if (data.error) {
-                alert("FAILED! Couldn't book! already booked.");
-              } else {
-                alert("Booked successfully!");
-                // Visually transition to booked state upon success
-                currentTd.className = `${baseClasses} bg-rose-500/10 text-rose-500/60 border border-rose-500/20 cursor-not-allowed`;
-                currentTd.innerHTML = `
-                            <span class="relative z-10">${id}</span>
-                            <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-4 py-2 bg-slate-900 border border-slate-700 text-sm text-slate-300 rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap shadow-2xl z-50 pointer-events-none font-normal shadow-[0_10px_25px_rgba(0,0,0,0.5)]">
-                                Booked by: <span class="font-bold text-white ml-1">${name}</span>
-                                <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-[1px] border-[6px] border-transparent border-t-slate-700"></div>
-                                <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-[2px] border-[5px] border-transparent border-t-slate-900"></div>
-                            </div>
-                        `;
-              }
-            } catch (ex) {
-              alert("error booking " + ex);
-            }
-          });
-          tr.appendChild(td);
-          tbl.appendChild(tr);
+          }
         }
       }
-      run();
+
+      function showBooking() {
+        document.getElementById("authSection").classList.add("hidden");
+        document.getElementById("bookingSection").classList.remove("hidden");
+        loadSeats();
+      }
+
+      function logout() {
+        localStorage.removeItem("token");
+        location.reload();
+      }
+
+      async function loadSeats() {
+        const res = await fetch(API + "/seats");
+        const seats = await res.json();
+
+        const container = document.getElementById("seats");
+        container.innerHTML = "";
+
+        seats.forEach((seat) => {
+          const btn = document.createElement("button");
+          btn.innerText = seat.id;
+
+          if (seat.isbooked) {
+            btn.className = "bg-red-500 p-4 rounded";
+            btn.disabled = true;
+          } else {
+            btn.className = "bg-green-500 p-4 rounded";
+            btn.onclick = () => bookSeat(seat.id);
+          }
+
+          container.appendChild(btn);
+        });
+      }
+
+      async function bookSeat(id) {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          showError("Please login first");
+          return;
+        }
+
+        const res = await fetch(API + "/" + id, {
+          method: "PUT",
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.error);
+        } else {
+          showSuccess("Seat booked successfully!");
+          loadSeats();
+        }
+      }
+
+      if (localStorage.getItem("token")) {
+        showBooking();
+      }
     </script>
   </body>
 </html>
