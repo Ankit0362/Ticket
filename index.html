@@ -3,84 +3,205 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Book My Ticket</title>
+    <title>Dhurandhar - Book My Ticket</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        --bg-deep: #0f172a;
+        --bg-mid: #111827;
+        --card: rgba(15, 23, 42, 0.88);
+        --card-border: rgba(148, 163, 184, 0.25);
+        --accent: #ef4444;
+        --accent-soft: #f97316;
+        --success: #16a34a;
+        --danger: #dc2626;
+      }
+
+      body {
+        background:
+          radial-gradient(
+            circle at 15% 20%,
+            rgba(249, 115, 22, 0.2),
+            transparent 34%
+          ),
+          radial-gradient(
+            circle at 85% 10%,
+            rgba(239, 68, 68, 0.22),
+            transparent 34%
+          ),
+          linear-gradient(150deg, var(--bg-deep), var(--bg-mid));
+      }
+
+      .glass-card {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        box-shadow:
+          0 25px 70px rgba(2, 6, 23, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(8px);
+      }
+
+      .pulse-banner {
+        animation: fadeSlide 600ms ease-out;
+      }
+
+      @keyframes fadeSlide {
+        from {
+          opacity: 0;
+          transform: translateY(-12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
   </head>
 
-  <body
-    class="bg-slate-900 text-white min-h-screen flex items-center justify-center"
-  >
-    <div class="w-full max-w-md bg-slate-800 p-6 rounded-xl shadow-lg">
-      <!-- AUTH -->
-      <div id="authSection">
-        <h2 id="authTitle" class="text-2xl font-bold text-center mb-4">
-          Login
-        </h2>
-
-        <input
-          id="name"
-          placeholder="Name"
-          class="w-full p-2 mb-2 rounded text-black hidden"
-        />
-        <input
-          id="email"
-          placeholder="Email"
-          class="w-full p-2 mb-2 rounded text-black"
-        />
-        <input
-          id="password"
-          type="password"
-          placeholder="Password"
-          class="w-full p-2 mb-2 rounded text-black"
-        />
-
-        <button
-          onclick="submitAuth()"
-          class="w-full bg-cyan-500 py-2 rounded mb-2"
+  <body class="text-white min-h-screen py-8 px-4 md:px-6">
+    <main class="max-w-4xl mx-auto">
+      <div class="pulse-banner mb-6 text-center">
+        <p
+          class="text-orange-300/90 tracking-[0.22em] uppercase text-xs sm:text-sm"
         >
-          Submit
-        </button>
-
-        <p class="text-center text-sm">
-          <span id="toggleText">Don't have an account?</span>
-          <button onclick="toggleMode()" class="text-green-400">
-            Register
-          </button>
+          Now Showing
         </p>
-
-        <div id="message" class="text-center mt-2"></div>
+        <h1
+          class="text-4xl sm:text-5xl font-black mt-2 bg-gradient-to-r from-orange-200 via-red-300 to-amber-200 bg-clip-text text-transparent drop-shadow-[0_8px_30px_rgba(239,68,68,0.35)]"
+        >
+          Dhurandhar
+        </h1>
+        <p class="text-slate-300 mt-3 text-sm sm:text-base">
+          Secure your seats before the show gets sold out.
+        </p>
       </div>
 
-      <!-- BOOKING -->
-      <div id="bookingSection" class="hidden">
-        <div class="flex justify-between items-center mb-4">
-          <h2 class="text-xl font-bold">Book Seats</h2>
-          <button onclick="logout()" class="bg-red-500 px-3 py-1 rounded">
-            Logout
-          </button>
+      <div class="glass-card w-full rounded-3xl overflow-hidden">
+        <div
+          class="h-24 sm:h-28 bg-gradient-to-r from-red-700/80 via-orange-600/70 to-amber-500/75 px-6 py-4 flex items-end"
+        >
+          <div>
+            <p class="text-white/90 text-xs uppercase tracking-[0.2em]">
+              Movie Ticket Portal
+            </p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-none">
+              Book My Ticket
+            </h2>
+          </div>
         </div>
 
-        <div id="seats" class="grid grid-cols-5 gap-2"></div>
+        <div class="p-6 sm:p-8">
+          <!-- AUTH -->
+          <div id="authSection" class="space-y-3">
+            <h3 id="authTitle" class="text-2xl font-bold text-center mb-2">
+              Login
+            </h3>
+
+            <input
+              id="name"
+              placeholder="Full Name"
+              class="w-full p-3 rounded-xl bg-slate-900/75 border border-slate-600/80 text-white placeholder:text-slate-400 hidden focus:outline-none focus:ring-2 focus:ring-orange-400"
+            />
+            <input
+              id="email"
+              placeholder="Email"
+              class="w-full p-3 rounded-xl bg-slate-900/75 border border-slate-600/80 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-400"
+            />
+            <input
+              id="password"
+              type="password"
+              placeholder="Password"
+              class="w-full p-3 rounded-xl bg-slate-900/75 border border-slate-600/80 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-400"
+            />
+
+            <button
+              id="authSubmitBtn"
+              type="button"
+              onclick="submitAuth()"
+              class="w-full bg-gradient-to-r from-red-600 to-orange-500 py-3 rounded-xl font-semibold hover:opacity-95 transition shadow-lg shadow-red-900/30"
+            >
+              Submit
+            </button>
+
+            <p class="text-center text-sm text-slate-300">
+              <span id="toggleText">Don't have an account?</span>
+              <button
+                type="button"
+                onclick="toggleMode()"
+                class="text-orange-300 hover:text-orange-200 font-medium"
+              >
+                Register
+              </button>
+            </p>
+          </div>
+
+          <!-- BOOKING -->
+          <div id="bookingSection" class="hidden">
+            <div class="flex justify-between items-center mb-4 gap-2">
+              <div>
+                <h3 class="text-xl sm:text-2xl font-bold">Choose Your Seats</h3>
+                <p class="text-slate-300 text-sm">Dhurandhar</p>
+              </div>
+              <button
+                type="button"
+                onclick="logout()"
+                class="bg-slate-700 hover:bg-slate-600 border border-slate-500 px-3 py-2 rounded-lg text-sm"
+              >
+                Logout
+              </button>
+            </div>
+
+            <div
+              class="flex items-center gap-3 mb-4 text-xs sm:text-sm text-slate-300"
+            >
+              <span class="inline-flex items-center gap-2"
+                ><span class="w-3 h-3 rounded-sm bg-green-500"></span
+                >Available</span
+              >
+              <span class="inline-flex items-center gap-2"
+                ><span class="w-3 h-3 rounded-sm bg-red-500"></span>Booked</span
+              >
+            </div>
+
+            <div
+              class="mb-5 text-center py-2 rounded-md bg-slate-900/70 border border-slate-700 text-slate-300 text-xs tracking-[0.2em] uppercase"
+            >
+              Screen
+            </div>
+
+            <div id="seats" class="grid grid-cols-5 gap-2 sm:gap-3"></div>
+          </div>
+
+          <div id="message" class="text-center mt-5 min-h-6"></div>
+        </div>
       </div>
-    </div>
+    </main>
 
     <!-- POPUP -->
     <div
       id="popup"
       class="fixed inset-0 bg-black/60 hidden items-center justify-center"
     >
-      <div class="bg-slate-800 p-6 rounded-xl w-80 text-center space-y-4">
-        <h2 class="text-lg font-bold text-red-400">User Already Exists</h2>
+      <div class="glass-card p-6 rounded-2xl w-80 text-center space-y-4 mx-4">
+        <h2 class="text-lg font-bold text-red-300">User Already Exists</h2>
         <p class="text-sm text-slate-300">
           This email is already registered. Please login instead.
         </p>
 
         <div class="flex justify-center gap-3">
-          <button onclick="goToLogin()" class="bg-cyan-500 px-4 py-2 rounded">
+          <button
+            type="button"
+            onclick="goToLogin()"
+            class="bg-gradient-to-r from-red-600 to-orange-500 px-4 py-2 rounded-lg"
+          >
             Go to Login
           </button>
 
-          <button onclick="closePopup()" class="bg-gray-500 px-4 py-2 rounded">
+          <button
+            type="button"
+            onclick="closePopup()"
+            class="bg-slate-600 px-4 py-2 rounded-lg"
+          >
             Close
           </button>
         </div>
@@ -138,43 +259,59 @@
         const name = document.getElementById("name").value;
         const email = document.getElementById("email").value;
         const password = document.getElementById("password").value;
+        const submitBtn = document.getElementById("authSubmitBtn");
+
+        if (!email || !password || (!isLogin && !name)) {
+          showError("Please fill all required fields");
+          return;
+        }
 
         const endpoint = isLogin ? "/login" : "/register";
 
-        const res = await fetch(API + endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(
-            isLogin ? { email, password } : { name, email, password },
-          ),
-        });
+        submitBtn.disabled = true;
+        submitBtn.classList.add("opacity-70", "cursor-not-allowed");
 
-        const data = await res.json();
+        try {
+          const res = await fetch(API + endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(
+              isLogin ? { email, password } : { name, email, password },
+            ),
+          });
 
-        // LOGIN
-        if (isLogin) {
-          if (res.ok && data.token) {
-            localStorage.setItem("token", data.token);
-            showBooking();
-          } else {
-            showError(data.error || "Login failed");
-          }
-        }
+          const data = await res.json();
 
-        // REGISTER
-        else {
-          if (res.ok) {
-            showSuccess("Registration successful! Please login.");
-            toggleMode();
-          } else {
-            if (data.error === "Email already registered") {
-              showPopup(); // 🔥 popup triggered
+          // LOGIN
+          if (isLogin) {
+            if (res.ok && data.token) {
+              localStorage.setItem("token", data.token);
+              showBooking();
             } else {
-              showError(data.error || "Registration failed");
+              showError(data.error || "Login failed");
             }
           }
+
+          // REGISTER
+          else {
+            if (res.ok) {
+              showSuccess("Registration successful! Please login.");
+              toggleMode();
+            } else {
+              if (data.error === "Email already registered") {
+                showPopup(); // popup triggered
+              } else {
+                showError(data.error || "Registration failed");
+              }
+            }
+          }
+        } catch {
+          showError("Unable to connect to server. Start backend on port 3000.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove("opacity-70", "cursor-not-allowed");
         }
       }
 
@@ -199,12 +336,31 @@
         seats.forEach((seat) => {
           const btn = document.createElement("button");
           btn.innerText = seat.id;
+          btn.classList.add(
+            "font-semibold",
+            "rounded-lg",
+            "py-3",
+            "transition",
+            "duration-200",
+          );
 
           if (seat.isbooked) {
-            btn.className = "bg-red-500 p-4 rounded";
+            btn.classList.add(
+              "bg-red-500",
+              "text-white",
+              "cursor-not-allowed",
+              "opacity-80",
+            );
             btn.disabled = true;
           } else {
-            btn.className = "bg-green-500 p-4 rounded";
+            btn.classList.add(
+              "bg-green-500",
+              "text-white",
+              "hover:bg-green-400",
+              "hover:-translate-y-0.5",
+              "shadow-lg",
+              "shadow-green-900/25",
+            );
             btn.onclick = () => bookSeat(seat.id);
           }
 
